@@ -1,0 +1,948 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>Bài 1 — Hệ thống quản lý và kiểm tra chất lượng thuốc: Hoạt động Post-test</title>
+    <style>
+      :root {
+        --bg: #e3eef3;
+        --panel: #ffffff;
+        --panel-soft: #edf4f8;
+        --ink: #1c2b38;
+        --muted: #45606f;
+        --line: #bfd2dd;
+        --smoke: #1f3b5c;
+        --smoke-deep: #15324a;
+        --smoke-soft: #2e7d9e;
+        --red: #c0392b;
+        --red-dark: #96281b;
+        --ok: #2e7d32;
+        --ok-bg: #e6f4e8;
+        --bad: #b03a2e;
+        --bad-bg: #fae7e4;
+        --sel: #fdf3e3;
+        --sel-line: #d99a26;
+        --shadow: 0 2px 10px rgba(31, 59, 92, 0.10);
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #122530;
+          --panel: #182a38;
+          --panel-soft: #1e3345;
+          --ink: #e7eef2;
+          --muted: #a9bcc7;
+          --line: #33505f;
+          --smoke: #9dbfd4;
+          --smoke-deep: #0e2233;
+          --smoke-soft: #6fa8bc;
+          --red: #e88a7d;
+          --red-dark: #e88a7d;
+          --ok: #7cc79b;
+          --ok-bg: #173528;
+          --bad: #f0a196;
+          --bad-bg: #472723;
+          --sel: #4a3d1d;
+          --sel-line: #d99a26;
+          --shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
+        }
+      }
+      * { box-sizing: border-box; }
+      html { -webkit-text-size-adjust: 100%; }
+      body {
+        margin: 0;
+        font-family: "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
+        background:
+          radial-gradient(ellipse 90% 340px at 15% -60px, rgba(46, 125, 158, 0.30), transparent 70%),
+          radial-gradient(ellipse 70% 300px at 90% -40px, rgba(31, 59, 92, 0.22), transparent 70%),
+          var(--bg);
+        color: var(--ink);
+        line-height: 1.55;
+      }
+      .wrap { max-width: 880px; margin: 0 auto; padding: 0 14px 40px; }
+
+      /* ---------- Header ---------- */
+      header.hero {
+        background: linear-gradient(160deg, #1f3b5c 0%, #15324a 70%, #2e7d9e 100%);
+        color: #f2f6f8;
+        margin: 0 -14px;
+        padding: 22px 18px 18px;
+        overflow: hidden;
+        position: relative;
+      }
+      header.hero .scene { display: block; width: 100%; height: auto; max-height: 170px; margin-bottom: 10px; }
+      header.hero h1 {
+        font-family: "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
+        font-size: clamp(1.35rem, 5.2vw, 1.9rem);
+        line-height: 1.25;
+        margin: 0 0 6px;
+        font-weight: 700;
+      }
+      header.hero p.lead { margin: 0; color: #cfdde6; font-size: 0.98rem; max-width: 620px; }
+      header.hero p.meta { margin: 8px 0 0; color: #9fb8c7; font-size: 0.88rem; }
+
+      /* ---------- Sections ---------- */
+      section.act {
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        box-shadow: var(--shadow);
+        padding: 20px 18px 22px;
+        margin-top: 22px;
+      }
+      section.act > h2 {
+        font-family: "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
+        font-size: 1.28rem;
+        margin: 0 0 4px;
+        color: var(--smoke);
+      }
+      @media (prefers-color-scheme: dark) { section.act > h2 { color: #a9c6da; } }
+      .meta { color: var(--muted); font-size: 0.88rem; margin: 0 0 12px; }
+      .de-bai {
+        background: var(--panel-soft);
+        border-left: 4px solid var(--smoke-soft);
+        border-radius: 0 8px 8px 0;
+        padding: 10px 14px;
+        margin: 0 0 16px;
+        font-size: 0.97rem;
+      }
+      .de-bai strong { color: var(--smoke); }
+      @media (prefers-color-scheme: dark) { .de-bai strong { color: #a9c6da; } }
+      h3.part-title { font-size: 1.05rem; margin: 20px 0 8px; color: var(--ink); }
+      h3.part-title:first-of-type { margin-top: 4px; }
+      .act-status { font-size: 0.95rem; font-weight: 700; color: var(--smoke); margin: 14px 0 0; }
+      .all-done {
+        display: none;
+        margin-top: 22px;
+        padding: 14px 16px;
+        border-radius: 14px;
+        background: var(--ok-bg);
+        border: 1.5px solid var(--ok);
+        font-weight: 700;
+        font-size: 1.02rem;
+        text-align: center;
+      }
+      .all-done.show { display: block; }
+
+      /* ---------- Buttons ---------- */
+      .btn {
+        appearance: none;
+        border: 1px solid var(--smoke);
+        background: var(--smoke);
+        color: #fff;
+        font: inherit;
+        font-weight: 600;
+        border-radius: 9px;
+        padding: 10px 20px;
+        min-height: 44px;
+        cursor: pointer;
+      }
+      .btn:active { transform: translateY(1px); }
+      .btn.ghost { background: transparent; color: var(--smoke); }
+      @media (prefers-color-scheme: dark) { .btn.ghost { color: #a9c6da; border-color: #a9c6da; } }
+      .btn-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+
+      .feedback {
+        display: none;
+        margin-top: 14px;
+        padding: 12px 14px;
+        border-radius: 9px;
+        background: var(--panel-soft);
+        border: 1px solid var(--line);
+        font-size: 0.95rem;
+      }
+      .feedback.show { display: block; }
+      .feedback .score { font-weight: 700; font-size: 1.02rem; }
+      .feedback ul { margin: 8px 0 0; padding-left: 20px; }
+      .feedback li + li { margin-top: 4px; }
+      .hint-box { display: block; margin-top: 14px; padding: 12px 14px; border-radius: 9px; background: var(--panel-soft); border: 1.5px solid var(--smoke); font-size: 0.95rem; }
+      .hint-box[hidden] { display: none; }
+      .hint-box p { margin: 0 0 6px; }
+      .hint-box ul { margin: 0; padding-left: 20px; }
+      .hint-box li + li { margin-top: 4px; }
+      .retry-reminder { margin-top: 10px; padding: 12px 14px; border-radius: 9px; background: var(--sel); border: 1.5px solid var(--sel-line); font-weight: 700; font-size: 0.95rem; }
+      .retry-reminder p { margin: 0; }
+      .selfcheck { list-style: none; margin: 8px 0 0; padding: 0; }
+      .selfcheck li { margin: 0 0 6px; padding-left: 22px; position: relative; }
+      .selfcheck li:before { content: "\2610"; position: absolute; left: 0; }
+
+      /* ---------- HĐ4: điền khuyết ---------- */
+      .cloze p { font-size: 1.0rem; margin: 0 0 14px; }
+      .blank-wrap { display: inline-flex; align-items: baseline; gap: 4px; white-space: nowrap; }
+      .blank-num { font-weight: 700; color: var(--red-dark); font-size: 0.85em; }
+      input.blank {
+        font: inherit;
+        width: 11em;
+        min-height: 44px;
+        padding: 6px 8px;
+        border: 1.5px solid var(--smoke-soft);
+        border-radius: 7px;
+        background: var(--panel);
+        color: var(--ink);
+        text-align: center;
+      }
+      input.blank:focus { outline: 2px solid var(--smoke); outline-offset: 1px; }
+      input.blank.right { border-color: var(--ok); background: var(--ok-bg); }
+      input.blank.wrong { border-color: var(--bad); background: var(--bad-bg); }
+      .answer-note { display: none; font-size: 0.85em; color: var(--bad); font-weight: 600; }
+      .answer-note.show { display: inline; }
+
+      /* ---------- HĐ5: nối cột ---------- */
+      .match-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+      @media (max-width: 620px) { .match-grid { grid-template-columns: 1fr; } }
+      .col-head { font-weight: 700; font-size: 0.9rem; color: var(--muted); margin: 0 0 8px; letter-spacing: 0.02em; }
+      .chip {
+        display: flex; align-items: flex-start; gap: 8px;
+        width: 100%;
+        text-align: left;
+        font: inherit;
+        font-size: 0.94rem;
+        line-height: 1.4;
+        background: var(--panel);
+        color: var(--ink);
+        border: 1.5px solid var(--line);
+        border-radius: 9px;
+        padding: 10px 12px;
+        min-height: 44px;
+        margin: 0 0 8px;
+        cursor: pointer;
+      }
+      .chip .tag {
+        flex: 0 0 auto;
+        font-weight: 700;
+        background: var(--panel-soft);
+        border: 1px solid var(--line);
+        border-radius: 6px;
+        padding: 0 7px;
+        line-height: 1.5;
+        font-size: 0.85em;
+      }
+      .chip.selected { background: var(--sel); border-color: var(--sel-line); }
+      .chip.matched { background: var(--ok-bg); border-color: var(--ok); cursor: default; opacity: 0.92; }
+      .chip.matched .tag { background: var(--ok); color: #fff; border-color: var(--ok); }
+      .chip.wrong-mark { border-color: var(--bad); background: var(--bad-bg); }
+      .chip.paired { border-color: var(--sel-line); background: var(--sel); }
+      .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+      .chip[draggable="true"] { cursor: grab; }
+      .match-msg { min-height: 1.4em; font-size: 0.93rem; margin: 6px 0 0; }
+      .match-msg.warn { color: var(--bad); font-weight: 600; }
+      .match-msg.good { color: var(--ok); font-weight: 600; }
+      .chip .match-to { display: block; flex-basis: 100%; font-weight: 700; color: var(--ok); font-size: 0.85em; }
+
+      /* ---------- HĐ6: tự luận ---------- */
+      .case {
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        padding: 14px 16px;
+        margin: 0 0 18px;
+        background: var(--panel);
+      }
+      .case h3 { margin: 0 0 8px; font-size: 1.03rem; }
+      .case .stem { background: var(--panel-soft); border-radius: 8px; padding: 10px 12px; margin: 0 0 10px; font-size: 0.96rem; }
+      .case .ask { margin: 0 0 10px; font-size: 0.96rem; }
+      textarea.answer {
+        width: 100%;
+        min-height: 120px;
+        font: inherit;
+        padding: 10px 12px;
+        border: 1.5px solid var(--smoke-soft);
+        border-radius: 8px;
+        background: var(--panel);
+        color: var(--ink);
+        resize: vertical;
+      }
+      textarea.answer:focus { outline: 2px solid var(--smoke); outline-offset: 1px; }
+      .wc { font-size: 0.88rem; color: var(--muted); margin: 6px 0 0; }
+      .wc.over { color: var(--bad); font-weight: 700; }
+      .model { display: none; margin-top: 14px; }
+      .model.show { display: block; }
+      .model .model-text {
+        background: var(--ok-bg);
+        border: 1px solid var(--ok);
+        border-radius: 8px;
+        padding: 12px 14px;
+        font-size: 0.95rem;
+      }
+      .model .model-text p { margin: 0; }
+      .hint { font-size: 0.9rem; color: var(--muted); margin: 12px 0 6px; }
+      .criteria { list-style: none; margin: 8px 0 0; padding: 0; }
+      .criteria li { margin: 0 0 8px; }
+      .criteria label {
+        display: flex; align-items: flex-start; gap: 10px;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        padding: 10px 12px;
+        min-height: 44px;
+        cursor: pointer;
+        font-size: 0.94rem;
+        background: var(--panel);
+      }
+      .criteria input[type="checkbox"] { width: 22px; height: 22px; flex: 0 0 auto; margin-top: 1px; accent-color: var(--smoke); }
+      .criteria .pts { margin-left: auto; flex: 0 0 auto; font-weight: 700; color: var(--smoke); }
+      @media (prefers-color-scheme: dark) { .criteria .pts { color: #a9c6da; } }
+      .case-score { font-weight: 700; margin-top: 8px; }
+      .grand-score {
+        display: none;
+        margin-top: 4px;
+        padding: 12px 14px;
+        border-radius: 9px;
+        background: var(--panel-soft);
+        border: 1px solid var(--line);
+        font-weight: 700;
+        font-size: 1.02rem;
+      }
+      .grand-score.show { display: block; }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <header class="hero">
+        <!-- Minh họa: lọ thuốc, con dấu kiểm nghiệm, sơ đồ hệ thống quản lý chất lượng thuốc -->
+        <svg class="scene" viewBox="0 0 880 170" role="img" aria-label="Minh họa: lọ thuốc và nhãn thuốc, con dấu kiểm nghiệm đạt chuẩn, sơ đồ hệ thống quản lý chất lượng thuốc">
+          <!-- lọ thuốc -->
+          <g>
+            <rect x="58" y="18" width="46" height="16" rx="4" fill="#2e7d9e"/>
+            <rect x="50" y="34" width="62" height="88" rx="10" fill="#dce8ef"/>
+            <rect x="58" y="58" width="46" height="40" rx="4" fill="#ffffff"/>
+            <path d="M81 64v28M67 78h28" stroke="#c0392b" stroke-width="5" stroke-linecap="round"/>
+            <rect x="58" y="104" width="46" height="6" fill="#2e7d9e"/>
+          </g>
+          <!-- viên thuốc -->
+          <g>
+            <rect x="140" y="60" width="40" height="18" rx="9" fill="#e88a7d" transform="rotate(20 160 69)"/>
+            <circle cx="146" cy="104" r="12" fill="#dce8ef"/>
+            <circle cx="146" cy="104" r="12" fill="none" stroke="#2e7d9e" stroke-width="2"/>
+          </g>
+          <!-- con dấu kiểm nghiệm -->
+          <g>
+            <circle cx="800" cy="58" r="38" fill="none" stroke="#7cc79b" stroke-width="3"/>
+            <circle cx="800" cy="58" r="29" fill="none" stroke="#7cc79b" stroke-width="1.6" stroke-dasharray="4 3"/>
+            <path d="M785 58l10 10 21-23" fill="none" stroke="#7cc79b" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+            <text x="800" y="94" text-anchor="middle" font-size="12" font-weight="700" fill="#bfe3c6" font-family="Segoe UI, sans-serif">ĐẠT</text>
+          </g>
+          <!-- sơ đồ hệ thống quản lý -->
+          <g font-family="Segoe UI, sans-serif" font-size="12" font-weight="600">
+            <rect x="8" y="128" width="158" height="32" rx="7" fill="#ffffff" stroke="#2e7d9e" stroke-width="1.5"/>
+            <text x="87" y="148" text-anchor="middle" fill="#1f3b5c">Chính phủ</text>
+            <rect x="178" y="128" width="158" height="32" rx="7" fill="#ffffff" stroke="#2e7d9e" stroke-width="1.5"/>
+            <text x="257" y="148" text-anchor="middle" fill="#1f3b5c">Bộ Y tế</text>
+            <rect x="348" y="128" width="158" height="32" rx="7" fill="#ffffff" stroke="#2e7d9e" stroke-width="1.5"/>
+            <text x="427" y="148" text-anchor="middle" fill="#1f3b5c">Cục Quản lý Dược</text>
+            <rect x="518" y="128" width="158" height="32" rx="7" fill="#ffffff" stroke="#2e7d9e" stroke-width="1.5"/>
+            <text x="597" y="148" text-anchor="middle" fill="#1f3b5c">Sở Y tế</text>
+            <rect x="688" y="128" width="158" height="32" rx="7" fill="#ffffff" stroke="#2e7d9e" stroke-width="1.5"/>
+            <text x="767" y="148" text-anchor="middle" fill="#1f3b5c">Cơ sở kiểm nghiệm</text>
+            <path d="M166 144h12M336 144h12M506 144h12M676 144h12" stroke="#dce8ef" stroke-width="2.5"/>
+            <path d="M174 140l4 4-4 4M344 140l4 4-4 4M514 140l4 4-4 4M684 140l4 4-4 4" fill="#dce8ef"/>
+          </g>
+        </svg>
+        <h1>Bài 1 — Hệ thống quản lý và kiểm tra chất lượng thuốc: Hoạt động Post-test</h1>
+        <p class="lead">Đã qua Post-test 5 câu — giờ kiểm tra lại bằng các hình thức khác: điền từ còn thiếu, nối cơ quan với chức năng và viết kết luận chất lượng lô thuốc.</p>
+        <p class="meta">Kiểm nghiệm thuốc (DK1024) · Bài 1: Hệ thống quản lý và kiểm tra chất lượng thuốc của Việt Nam</p>
+      </header>
+
+      <!-- ================= HĐ4 ================= -->
+      <section class="act" id="hd4">
+        <h2>HĐ4 — Định nghĩa chất lượng thuốc và thuốc đạt chất lượng</h2>
+        <p class="meta">Kiểm nghiệm thuốc (DK1024) · Bài 1: Hệ thống quản lý và kiểm tra chất lượng thuốc · khoảng 10 phút</p>
+        <div class="de-bai"><strong>Đề bài:</strong> Hãy điền từ hoặc cụm từ còn thiếu vào 8 chỗ trống trong 2 đoạn văn dưới đây. Mỗi chỗ trống chỉ có một đáp án đúng theo bài giảng.</div>
+
+        <div class="cloze">
+          <h3 class="part-title">Đoạn A — Chất lượng thuốc</h3>
+          <p>
+            Chất lượng thuốc là tổng hợp các tính chất đặc trưng của thuốc, mức độ phù hợp những yêu cầu đã định trước, được thể hiện bởi các yêu cầu: có hiệu lực
+            <span class="blank-wrap"><span class="blank-num">[1]</span><input class="blank" id="b1" type="text" autocomplete="off" aria-label="Chỗ trống 1" /><span class="answer-note" data-note="1"></span></span>;
+            không có hoặc ít có tác dụng
+            <span class="blank-wrap"><span class="blank-num">[2]</span><input class="blank" id="b2" type="text" autocomplete="off" aria-label="Chỗ trống 2" /><span class="answer-note" data-note="2"></span></span>;
+            ổn định về chất lượng trong
+            <span class="blank-wrap"><span class="blank-num">[3]</span><input class="blank" id="b3" type="text" autocomplete="off" aria-label="Chỗ trống 3" /><span class="answer-note" data-note="3"></span></span>;
+            tiện dụng và dễ
+            <span class="blank-wrap"><span class="blank-num">[4]</span><input class="blank" id="b4" type="text" autocomplete="off" aria-label="Chỗ trống 4" /><span class="answer-note" data-note="4"></span></span>.
+          </p>
+
+          <h3 class="part-title">Đoạn B — Thuốc lưu hành đạt chất lượng và lưu giữ chứng từ</h3>
+          <p>
+            Thuốc lưu hành trên thị trường phải đạt tiêu chuẩn chất lượng và bảo đảm về
+            <span class="blank-wrap"><span class="blank-num">[5]</span><input class="blank" id="b5" type="text" autocomplete="off" aria-label="Chỗ trống 5" /><span class="answer-note" data-note="5"></span></span>;
+            đáp ứng yêu cầu về
+            <span class="blank-wrap"><span class="blank-num">[6]</span><input class="blank" id="b6" type="text" autocomplete="off" aria-label="Chỗ trống 6" /><span class="answer-note" data-note="6"></span></span>;
+            vật liệu bao bì và dạng đóng gói phải đáp ứng yêu cầu bảo đảm
+            <span class="blank-wrap"><span class="blank-num">[7]</span><input class="blank" id="b7" type="text" autocomplete="off" aria-label="Chỗ trống 7" /><span class="answer-note" data-note="7"></span></span>.
+            Doanh nghiệp làm dịch vụ kiểm nghiệm thuốc phải lưu giữ chứng từ, tài liệu có liên quan đến từng lô thuốc trong thời gian ít nhất là
+            <span class="blank-wrap"><span class="blank-num">[8]</span><input class="blank" id="b8" type="text" autocomplete="off" aria-label="Chỗ trống 8" /><span class="answer-note" data-note="8"></span></span>
+            kể từ ngày thuốc hết hạn dùng.
+          </p>
+        </div>
+
+        <div class="btn-row">
+          <button class="btn" id="hd4-check" type="button">Kiểm tra</button>
+          <button class="btn ghost" id="hd4-reset" type="button">Làm lại</button>
+        </div>
+        <div class="feedback" id="hd4-feedback" role="status"></div>
+        <p class="act-status" id="st-hd4">Trạng thái: Chưa hoàn thành</p>
+      </section>
+
+      <!-- ================= HĐ5 ================= -->
+      <section class="act" id="hd5">
+        <h2>HĐ5 — Cơ quan quản lý chất lượng thuốc và chức năng</h2>
+        <p class="meta">Kiểm nghiệm thuốc (DK1024) · Bài 1: Hệ thống quản lý và kiểm tra chất lượng thuốc · khoảng 10 phút</p>
+        <div class="de-bai"><strong>Đề bài:</strong> Hãy nối mỗi cơ quan với đúng chức năng của nó, rồi nối mỗi nguyên tắc thực hành tốt với đúng lĩnh vực của nó.</div>
+
+        <h3 class="part-title">Phần A — Nối cơ quan với chức năng</h3>
+        <p class="hint">Chạm một cơ quan ở Cột A rồi chạm chức năng tương ứng ở Cột B (hoặc kéo–thả trên máy tính). Mỗi cơ quan chỉ nối đúng một chức năng. Nối xong cả 8 cặp rồi bấm “Kiểm tra Phần A”.</p>
+        <div class="match-grid" data-part="A">
+          <div>
+            <p class="col-head">Cột A — Cơ quan</p>
+            <div class="col-a">
+              <button type="button" class="chip" data-side="a" data-key="1" draggable="true"><span class="tag">1</span><span>Chính phủ</span></button>
+              <button type="button" class="chip" data-side="a" data-key="2" draggable="true"><span class="tag">2</span><span>Bộ Y tế</span></button>
+              <button type="button" class="chip" data-side="a" data-key="3" draggable="true"><span class="tag">3</span><span>Cục Quản lý Dược</span></button>
+              <button type="button" class="chip" data-side="a" data-key="4" draggable="true"><span class="tag">4</span><span>Sở Y tế</span></button>
+              <button type="button" class="chip" data-side="a" data-key="5" draggable="true"><span class="tag">5</span><span>Viện kiểm nghiệm thuốc Trung ương</span></button>
+              <button type="button" class="chip" data-side="a" data-key="6" draggable="true"><span class="tag">6</span><span>Trung tâm kiểm nghiệm thuốc, mỹ phẩm, thực phẩm</span></button>
+              <button type="button" class="chip" data-side="a" data-key="7" draggable="true"><span class="tag">7</span><span>Phòng kiểm nghiệm thuốc của cơ sở sản xuất, kinh doanh thuốc</span></button>
+              <button type="button" class="chip" data-side="a" data-key="8" draggable="true"><span class="tag">8</span><span>Doanh nghiệp làm dịch vụ kiểm nghiệm thuốc</span></button>
+            </div>
+          </div>
+          <div>
+            <p class="col-head">Cột B — Chức năng</p>
+            <div class="col-b">
+              <button type="button" class="chip" data-side="b" data-key="a" draggable="true"><span class="tag">a</span><span>Thống nhất quản lý nhà nước về dược.</span></button>
+              <button type="button" class="chip" data-side="b" data-key="b" draggable="true"><span class="tag">b</span><span>Chịu trách nhiệm trước Chính phủ thực hiện quản lý nhà nước về dược; ban hành Dược điển Việt Nam và Dược thư quốc gia Việt Nam.</span></button>
+              <button type="button" class="chip" data-side="b" data-key="c" draggable="true"><span class="tag">c</span><span>Cục chuyên ngành thuộc Bộ Y tế, tham mưu giúp Bộ trưởng Bộ Y tế quản lý nhà nước và tổ chức thực hiện pháp luật về dược trong phạm vi cả nước.</span></button>
+              <button type="button" class="chip" data-side="b" data-key="d" draggable="true"><span class="tag">d</span><span>Cơ quan chuyên môn thuộc Ủy ban nhân dân cấp tỉnh, tham mưu, giúp Ủy ban nhân dân cấp tỉnh quản lý nhà nước về y tế trên địa bàn tỉnh.</span></button>
+              <button type="button" class="chip" data-side="b" data-key="e" draggable="true"><span class="tag">e</span><span>Là trọng tài khi có tranh chấp, khiếu nại về chất lượng thuốc.</span></button>
+              <button type="button" class="chip" data-side="b" data-key="f" draggable="true"><span class="tag">f</span><span>Tham mưu Giám đốc Sở Y tế trong việc kiểm tra, giám sát và quản lý chất lượng thuốc trên địa bàn tỉnh.</span></button>
+              <button type="button" class="chip" data-side="b" data-key="g" draggable="true"><span class="tag">g</span><span>Là bộ phận kiểm nghiệm, tự kiểm tra chất lượng thuốc của cơ sở, chịu trách nhiệm về hoạt động kiểm tra chất lượng thuốc tại cơ sở.</span></button>
+              <button type="button" class="chip" data-side="b" data-key="h" draggable="true"><span class="tag">h</span><span>Tiến hành kiểm nghiệm thuốc, nguyên liệu làm thuốc theo quy định và chứng nhận kết quả kiểm nghiệm đối với mẫu thuốc, nguyên liệu làm thuốc đã kiểm nghiệm.</span></button>
+            </div>
+          </div>
+        </div>
+        <p class="match-msg" data-msg="A" role="status"></p>
+        <div class="btn-row">
+          <button class="btn" type="button" data-check="A">Kiểm tra Phần A</button>
+          <button class="btn ghost" type="button" data-reset="A">Làm lại Phần A</button>
+        </div>
+        <div class="feedback" data-feedback="A"></div>
+
+        <h3 class="part-title">Phần B — Nối nguyên tắc thực hành tốt với lĩnh vực</h3>
+        <p class="hint">Chạm một nguyên tắc ở Cột A rồi chạm lĩnh vực tương ứng ở Cột B (hoặc kéo–thả trên máy tính). Mỗi nguyên tắc chỉ nối đúng một lĩnh vực. Nối xong cả 4 cặp rồi bấm “Kiểm tra Phần B”.</p>
+        <div class="match-grid" data-part="B">
+          <div>
+            <p class="col-head">Cột A — Nguyên tắc thực hành tốt</p>
+            <div class="col-a">
+              <button type="button" class="chip" data-side="a" data-key="1" draggable="true"><span class="tag">1</span><span>Thực hành tốt sản xuất thuốc (GMP)</span></button>
+              <button type="button" class="chip" data-side="a" data-key="2" draggable="true"><span class="tag">2</span><span>Thực hành tốt bảo quản thuốc (GSP)</span></button>
+              <button type="button" class="chip" data-side="a" data-key="3" draggable="true"><span class="tag">3</span><span>Thực hành tốt phòng kiểm nghiệm thuốc (GLP)</span></button>
+              <button type="button" class="chip" data-side="a" data-key="4" draggable="true"><span class="tag">4</span><span>Thực hành tốt trồng trọt và thu hái cây thuốc (GACP)</span></button>
+            </div>
+          </div>
+          <div>
+            <p class="col-head">Cột B — Lĩnh vực</p>
+            <div class="col-b">
+              <button type="button" class="chip" data-side="b" data-key="a" draggable="true"><span class="tag">a</span><span>Sản xuất</span></button>
+              <button type="button" class="chip" data-side="b" data-key="b" draggable="true"><span class="tag">b</span><span>Bảo quản</span></button>
+              <button type="button" class="chip" data-side="b" data-key="c" draggable="true"><span class="tag">c</span><span>Kiểm nghiệm</span></button>
+              <button type="button" class="chip" data-side="b" data-key="d" draggable="true"><span class="tag">d</span><span>Nuôi trồng, thu hái dược liệu</span></button>
+            </div>
+          </div>
+        </div>
+        <p class="match-msg" data-msg="B" role="status"></p>
+        <div class="btn-row">
+          <button class="btn" type="button" data-check="B">Kiểm tra Phần B</button>
+          <button class="btn ghost" type="button" data-reset="B">Làm lại Phần B</button>
+        </div>
+        <div class="feedback" data-feedback="B"></div>
+        <p class="act-status" id="st-hd5">Trạng thái: Chưa hoàn thành</p>
+      </section>
+
+      <!-- ================= HĐ6 ================= -->
+      <section class="act" id="hd6">
+        <h2>HĐ6 — Kết luận chất lượng lô thuốc</h2>
+        <p class="meta">Kiểm nghiệm thuốc (DK1024) · Bài 1: Hệ thống quản lý và kiểm tra chất lượng thuốc · khoảng 15 phút</p>
+        <div class="de-bai"><strong>Đề bài:</strong> Hãy viết kết luận chất lượng cho mỗi lô thuốc dưới đây: nêu rõ lô thuốc thuộc loại nào, căn cứ vào đâu và cơ quan hoặc cơ sở nào có thẩm quyền kết luận. Mỗi tình huống tối đa 150 từ.</div>
+
+        <div class="case" data-case="1">
+          <h3>Tình huống 1 — Lô thuốc viên nén còn hạn dùng, hàm lượng dược chất chỉ đạt 80% hàm lượng đã đăng ký</h3>
+          <p class="stem">Lô thuốc viên nén còn hạn dùng, kiểm nghiệm cho thấy hàm lượng dược chất chỉ đạt 80% hàm lượng đã đăng ký; lô thuốc được bảo quản, lưu thông phân phối đúng điều kiện ghi trên nhãn.</p>
+          <p class="ask">Hãy viết kết luận chất lượng cho lô thuốc này: nêu rõ lô thuốc thuộc loại nào, căn cứ vào đâu và cơ quan hoặc cơ sở nào có thẩm quyền kết luận.</p>
+          <textarea class="answer" rows="6" placeholder="Viết kết luận chất lượng của bạn tại đây…" aria-label="Kết luận chất lượng tình huống 1" data-wc="1"></textarea>
+          <p class="wc" id="wc-1">Đã viết 0/150 từ</p>
+          <div class="btn-row">
+            <button class="btn" type="button" data-model="1">Nộp kết luận</button>
+          </div>
+          <div class="hint-box" data-hint-box="1" hidden>
+            <p data-empty-prompt="1" hidden><strong>Hãy viết kết luận chất lượng trước khi nộp.</strong></p>
+            <div data-hint-body="1">
+              <p><strong>Gợi ý ôn tập</strong></p>
+              <p>Ôn lại phần thuốc không đạt tiêu chuẩn chất lượng, thuốc giả và khiếu nại về kết luận chất lượng thuốc trong bài giảng.</p>
+              <p><strong>Tự kiểm tra lại kết luận của bạn:</strong></p>
+              <ul class="selfcheck">
+                <li>Đã kết luận đúng loại lô thuốc (không đạt tiêu chuẩn chất lượng, thuốc giả hay thuốc không đảm bảo chất lượng)?</li>
+                <li>Đã nêu đúng căn cứ (hàm lượng không đúng hàm lượng đã đăng ký)?</li>
+                <li>Đã chỉ đúng cơ quan hoặc cơ sở có thẩm quyền kết luận?</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="model" data-model-box="1">
+            <div class="model-text">
+              <p><strong>Đáp án mẫu:</strong> Lô thuốc không đạt tiêu chuẩn chất lượng đã đăng ký với cơ quan nhà nước có thẩm quyền, vì hàm lượng dược chất không đúng hàm lượng đã đăng ký. Đây không phải thuốc giả, vì trường hợp thuốc không đạt tiêu chuẩn chất lượng trong quá trình bảo quản, lưu thông phân phối được trừ ra khỏi khái niệm thuốc giả. Phòng kiểm nghiệm thuốc của cơ sở chịu trách nhiệm kiểm tra chất lượng thuốc tại cơ sở; khi có tranh chấp về kết luận chất lượng, Bộ Y tế chỉ định cơ sở kiểm nghiệm làm trọng tài.</p>
+            </div>
+            <p class="hint"><strong>Gợi ý tự chấm:</strong> So sánh từng ý trong kết luận của bạn với đáp án mẫu: có kết luận đúng loại? có nêu đúng căn cứ? có chỉ đúng cơ quan hoặc cơ sở có thẩm quyền kết luận?</p>
+            <ul class="criteria">
+              <li><label><input type="checkbox" data-case-points="1" data-points="4" /><span>Kết luận đúng loại (không đạt tiêu chuẩn chất lượng / thuốc giả / thuốc không đảm bảo chất lượng)</span><span class="pts">4 điểm</span></label></li>
+              <li><label><input type="checkbox" data-case-points="1" data-points="3" /><span>Căn cứ đúng (trích đúng dấu hiệu trong bài giảng: hàm lượng không đúng hàm lượng đã đăng ký; không có số đăng ký; mạo danh nhà sản xuất)</span><span class="pts">3 điểm</span></label></li>
+              <li><label><input type="checkbox" data-case-points="1" data-points="2" /><span>Chỉ đúng cơ quan hoặc cơ sở có thẩm quyền kết luận / cơ quan cần báo cáo (phòng kiểm nghiệm của cơ sở, cơ sở kiểm nghiệm của Nhà nước, Cục Quản lý Dược, Sở Y tế)</span><span class="pts">2 điểm</span></label></li>
+              <li><label><input type="checkbox" data-case-points="1" data-points="1" /><span>Trình bày rõ ràng, đúng thuật ngữ trong bài giảng</span><span class="pts">1 điểm</span></label></li>
+            </ul>
+            <p class="case-score" data-case-score="1">Điểm tự chấm tình huống 1: 0/10</p>
+          </div>
+        </div>
+
+        <div class="case" data-case="2">
+          <h3>Tình huống 2 — Lô thuốc không có số đăng ký, mạo danh nhà sản xuất, hạn dùng tháng 06 năm 2029</h3>
+          <p class="stem">Nhà thuốc phát hiện một lô thuốc không có số đăng ký, trên nhãn ghi tên một nhà sản xuất có thật nhưng nhà sản xuất đó xác nhận không sản xuất lô thuốc này. Hạn dùng trên nhãn là tháng 06 năm 2029.</p>
+          <p class="ask">Hãy viết kết luận chất lượng cho lô thuốc này: nêu rõ lô thuốc thuộc loại nào, căn cứ vào đâu và cơ quan hoặc cơ sở nào có thẩm quyền kết luận.</p>
+          <textarea class="answer" rows="6" placeholder="Viết kết luận chất lượng của bạn tại đây…" aria-label="Kết luận chất lượng tình huống 2" data-wc="2"></textarea>
+          <p class="wc" id="wc-2">Đã viết 0/150 từ</p>
+          <div class="btn-row">
+            <button class="btn" type="button" data-model="2">Nộp kết luận</button>
+          </div>
+          <div class="hint-box" data-hint-box="2" hidden>
+            <p data-empty-prompt="2" hidden><strong>Hãy viết kết luận chất lượng trước khi nộp.</strong></p>
+            <div data-hint-body="2">
+              <p><strong>Gợi ý ôn tập</strong></p>
+              <p>Ôn lại phần thuốc không đảm bảo chất lượng, thuốc giả, hạn dùng của thuốc và phần cơ sở kiểm nghiệm thuốc của Nhà nước trong bài giảng.</p>
+              <p><strong>Tự kiểm tra lại kết luận của bạn:</strong></p>
+              <ul class="selfcheck">
+                <li>Đã kết luận đúng loại lô thuốc và phân biệt được “thuốc không đảm bảo chất lượng” với “thuốc giả”?</li>
+                <li>Đã nêu đúng căn cứ (không có số đăng ký; mạo danh nhà sản xuất)?</li>
+                <li>Đã chỉ đúng cơ quan hoặc cơ sở có thẩm quyền kết luận và tính đúng hạn dùng?</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="model" data-model-box="2">
+            <div class="model-text">
+              <p><strong>Đáp án mẫu:</strong> Lô thuốc không đảm bảo chất lượng, vì thuốc không có số đăng ký và thuốc được sản xuất, trình bày hoặc dán nhãn nhằm mạo danh nhà sản xuất. Đồng thời lô thuốc có dấu hiệu thuốc giả (dán nhãn nhằm mạo danh nhà sản xuất) nên cần chuyển mẫu đến cơ sở kiểm nghiệm của Nhà nước để kiểm nghiệm và kết luận; Cục Quản lý Dược là cơ quan giúp Bộ trưởng Bộ Y tế kết luận chất lượng thuốc trên phạm vi toàn quốc. Hạn dùng ghi tháng 06 năm 2029 được tính đến ngày cuối cùng của tháng 06 năm 2029 (30/06/2029) — lô thuốc vẫn còn hạn dùng tại thời điểm phát hiện, nhưng điều đó không làm thay đổi kết luận về chất lượng.</p>
+            </div>
+            <p class="hint"><strong>Gợi ý tự chấm:</strong> So sánh từng ý trong kết luận của bạn với đáp án mẫu: có kết luận đúng loại? có nêu đúng căn cứ? có chỉ đúng cơ quan hoặc cơ sở có thẩm quyền kết luận? Lưu ý: chấp nhận kết luận “thuốc giả” nếu nêu đúng căn cứ mạo danh nhà sản xuất và nêu rõ lô thuốc đồng thời thuộc nhóm thuốc không đảm bảo chất lượng; trừ điểm nếu chỉ kết luận “thuốc hết hạn sử dụng”.</p>
+            <ul class="criteria">
+              <li><label><input type="checkbox" data-case-points="2" data-points="4" /><span>Kết luận đúng loại (không đạt tiêu chuẩn chất lượng / thuốc giả / thuốc không đảm bảo chất lượng)</span><span class="pts">4 điểm</span></label></li>
+              <li><label><input type="checkbox" data-case-points="2" data-points="3" /><span>Căn cứ đúng (trích đúng dấu hiệu trong bài giảng: hàm lượng không đúng hàm lượng đã đăng ký; không có số đăng ký; mạo danh nhà sản xuất)</span><span class="pts">3 điểm</span></label></li>
+              <li><label><input type="checkbox" data-case-points="2" data-points="2" /><span>Chỉ đúng cơ quan hoặc cơ sở có thẩm quyền kết luận / cơ quan cần báo cáo (phòng kiểm nghiệm của cơ sở, cơ sở kiểm nghiệm của Nhà nước, Cục Quản lý Dược, Sở Y tế)</span><span class="pts">2 điểm</span></label></li>
+              <li><label><input type="checkbox" data-case-points="2" data-points="1" /><span>Trình bày rõ ràng, đúng thuật ngữ trong bài giảng</span><span class="pts">1 điểm</span></label></li>
+            </ul>
+            <p class="case-score" data-case-score="2">Điểm tự chấm tình huống 2: 0/10</p>
+          </div>
+        </div>
+
+        <div class="grand-score" id="hd6-total" role="status"></div>
+        <p class="act-status" id="st-hd6">Trạng thái: Chưa hoàn thành</p>
+      </section>
+
+      <div class="all-done" id="all-done" role="status">Đã hoàn thành cả ba hoạt động Post-test của Bài 1.</div>
+    </div>
+
+    <script>
+      (function () {
+        "use strict";
+
+        var REMINDER_PT = "Bạn chỉ còn 1 lần làm lại. Hãy đọc kỹ lý thuyết trước khi làm lần 2 — chỉ khi làm đúng bạn mới hoàn thành nhiệm vụ Post-test của mình, vì vậy hãy tập trung làm bài.";
+        function hintBoxHTML_PT(hints) {
+          if (!hints || !hints.length) return "";
+          var items = hints.map(function (h) { return "<li>" + h + "</li>"; }).join("");
+          return '<div class="hint-box"><p><strong>Gợi ý ôn tập</strong></p><ul>' + items + "</ul></div>";
+        }
+        function reminderHTML_PT() {
+          return '<div class="retry-reminder"><p>' + REMINDER_PT + "</p></div>";
+        }
+        var hd4Done = false, hd5Done = false, hd6Done = false;
+        function checkAllDonePT() {
+          if (hd4Done && hd5Done && hd6Done) {
+            document.getElementById("all-done").classList.add("show");
+          }
+        }
+
+        /* ============ HĐ4: điền khuyết ============ */
+        var ANSWERS = {
+          1: { show: "phòng bệnh và chữa bệnh", accept: ["phòng bệnh và chữa bệnh", "phòng bệnh, chữa bệnh"] },
+          2: { show: "có hại", accept: ["có hại"] },
+          3: { show: "thời hạn xác định", accept: ["thời hạn xác định"] },
+          4: { show: "bảo quản", accept: ["bảo quản"] },
+          5: { show: "an toàn, hiệu quả", accept: ["an toàn, hiệu quả", "an toàn và hiệu quả"] },
+          6: { show: "nhãn thuốc", accept: ["nhãn thuốc", "ghi nhãn"] },
+          7: { show: "chất lượng thuốc", accept: ["chất lượng thuốc"] },
+          8: { show: "01 năm", accept: ["01 năm", "1 năm", "12 tháng"] }
+        };
+        function norm(s) {
+          return (s || "").toLowerCase().replace(/[–—]/g, "-").replace(/\s+/g, " ").trim();
+        }
+        var HINTS_HD4 = {
+          1: "Ôn lại các yêu cầu của chất lượng thuốc: thuốc có hiệu lực trong việc gì.",
+          2: "Ôn lại các yêu cầu của chất lượng thuốc: thuốc không có hoặc ít có tác dụng gì.",
+          3: "Ôn lại các yêu cầu của chất lượng thuốc: thuốc ổn định về chất lượng trong khoảng thời gian nào.",
+          4: "Ôn lại các yêu cầu của chất lượng thuốc: thuốc tiện dụng và dễ làm gì.",
+          5: "Ôn lại các yêu cầu của thuốc lưu hành đạt chất lượng: thuốc phải bảo đảm về điều gì.",
+          6: "Ôn lại các yêu cầu của thuốc lưu hành đạt chất lượng: thuốc phải đáp ứng yêu cầu về điều gì.",
+          7: "Ôn lại các yêu cầu của thuốc lưu hành đạt chất lượng: vật liệu bao bì và dạng đóng gói phải đáp ứng yêu cầu bảo đảm điều gì.",
+          8: "Ôn lại trách nhiệm của doanh nghiệp làm dịch vụ kiểm nghiệm thuốc: lưu giữ chứng từ, tài liệu trong thời gian ít nhất bao lâu kể từ ngày thuốc hết hạn dùng."
+        };
+        var HD4_HINT_GENERIC = "Xem lại phần chất lượng thuốc, phần thuốc đạt chất lượng và phần doanh nghiệp làm dịch vụ kiểm nghiệm thuốc trong bài giảng.";
+        var hd4State = { attempts: 0, retryUsed: false, done: false };
+        var hd4Feedback = document.getElementById("hd4-feedback");
+        var hd4Tip = "Lưu ý hay nhầm: chất lượng thuốc có 4 yêu cầu, thuốc lưu hành đạt chất lượng có 3 yêu cầu; chứng từ, tài liệu kiểm nghiệm phải lưu giữ ít nhất 01 năm kể từ ngày thuốc hết hạn dùng.";
+        function hd4Clear() {
+          for (var n = 1; n <= 8; n++) {
+            var input = document.getElementById("b" + n);
+            input.value = "";
+            input.classList.remove("right", "wrong");
+            var note = document.querySelector('[data-note="' + n + '"]');
+            note.classList.remove("show");
+            note.textContent = "";
+          }
+          hd4Feedback.classList.remove("show");
+          hd4Feedback.innerHTML = "";
+        }
+        document.getElementById("hd4-check").addEventListener("click", function () {
+          if (hd4State.done) return;
+          hd4State.attempts++;
+          var score = 0, wrongNs = [];
+          var results = {};
+          for (var n = 1; n <= 8; n++) {
+            var input = document.getElementById("b" + n);
+            var val = norm(input.value);
+            var ok = ANSWERS[n].accept.some(function (a) { return norm(a) === val; });
+            results[n] = ok;
+            input.classList.remove("right", "wrong");
+            if (ok) { score++; input.classList.add("right"); }
+            else { input.classList.add("wrong"); wrongNs.push(n); }
+          }
+          var showAnswers = hd4State.attempts >= 2 || score === 8;
+          for (var m = 1; m <= 8; m++) {
+            var note = document.querySelector('[data-note="' + m + '"]');
+            if (!results[m] && showAnswers) {
+              note.textContent = "→ Đáp án: " + ANSWERS[m].show;
+              note.classList.add("show");
+            } else {
+              note.classList.remove("show");
+              note.textContent = "";
+            }
+          }
+          if (score === 8) {
+            hd4State.done = true;
+            hd4Done = true;
+            hd4Feedback.innerHTML = '<span class="score">Hoàn thành — đúng 8/8.</span> ' + hd4Tip;
+            hd4Feedback.classList.add("show");
+            document.getElementById("hd4-check").disabled = true;
+            document.getElementById("hd4-reset").disabled = true;
+            document.getElementById("st-hd4").textContent = "Trạng thái: Đã hoàn thành";
+            checkAllDonePT();
+          } else if (hd4State.attempts === 1) {
+            var hints4 = [HD4_HINT_GENERIC].concat(wrongNs.map(function (n) { return HINTS_HD4[n]; }).filter(Boolean));
+            hd4Feedback.innerHTML = '<span class="score">Chưa đúng hết — đúng ' + score + '/8.</span> Các ô đúng đã tô xanh; các ô tô đỏ chưa đúng. Bấm “Làm lại” để điền lại từ đầu — chỉ được làm lại 1 lần.' + hintBoxHTML_PT(hints4) + reminderHTML_PT();
+            hd4Feedback.classList.add("show");
+          } else {
+            hd4Feedback.innerHTML = '<span class="score">Đúng ' + score + '/8 — chưa hoàn thành.</span> Đáp án đúng của các ô chưa đúng hiện ngay sau mỗi ô. ' + hd4Tip;
+            hd4Feedback.classList.add("show");
+            document.getElementById("hd4-check").disabled = true;
+            document.getElementById("hd4-reset").disabled = true;
+          }
+        });
+        document.getElementById("hd4-reset").addEventListener("click", function () {
+          if (hd4State.done || hd4State.attempts >= 2) return;
+          if (hd4State.attempts === 1) {
+            if (hd4State.retryUsed) return;
+            hd4State.retryUsed = true;
+          }
+          hd4Clear();
+        });
+
+        /* ============ HĐ5: nối cột (một–một) ============ */
+        var HD5_GENERIC_HINT = "Xem lại phần hệ thống quản lý chất lượng thuốc và phần đảm bảo chất lượng thuốc trong bài giảng — chú ý phân biệt cơ quan quản lý nhà nước với cơ sở kiểm nghiệm, và phân biệt các nguyên tắc thực hành tốt theo lĩnh vực.";
+        var MATCH_CFG = {
+          A: {
+            pairs: { "1": "a", "2": "b", "3": "c", "4": "d", "5": "e", "6": "f", "7": "g", "8": "h" },
+            names: { a: "Thống nhất quản lý nhà nước về dược.", b: "Chịu trách nhiệm trước Chính phủ thực hiện quản lý nhà nước về dược; ban hành Dược điển Việt Nam và Dược thư quốc gia Việt Nam.", c: "Cục chuyên ngành thuộc Bộ Y tế, tham mưu giúp Bộ trưởng Bộ Y tế quản lý nhà nước và tổ chức thực hiện pháp luật về dược trong phạm vi cả nước.", d: "Cơ quan chuyên môn thuộc Ủy ban nhân dân cấp tỉnh, tham mưu, giúp Ủy ban nhân dân cấp tỉnh quản lý nhà nước về y tế trên địa bàn tỉnh.", e: "Là trọng tài khi có tranh chấp, khiếu nại về chất lượng thuốc.", f: "Tham mưu Giám đốc Sở Y tế trong việc kiểm tra, giám sát và quản lý chất lượng thuốc trên địa bàn tỉnh.", g: "Là bộ phận kiểm nghiệm, tự kiểm tra chất lượng thuốc của cơ sở, chịu trách nhiệm về hoạt động kiểm tra chất lượng thuốc tại cơ sở.", h: "Tiến hành kiểm nghiệm thuốc, nguyên liệu làm thuốc theo quy định và chứng nhận kết quả kiểm nghiệm đối với mẫu thuốc, nguyên liệu làm thuốc đã kiểm nghiệm." },
+            aNames: { "1": "Chính phủ", "2": "Bộ Y tế", "3": "Cục Quản lý Dược", "4": "Sở Y tế", "5": "Viện kiểm nghiệm thuốc Trung ương", "6": "Trung tâm kiểm nghiệm thuốc, mỹ phẩm, thực phẩm", "7": "Phòng kiểm nghiệm thuốc của cơ sở sản xuất, kinh doanh thuốc", "8": "Doanh nghiệp làm dịch vụ kiểm nghiệm thuốc" },
+            hints: {
+              "1": "Ôn lại vai trò của Chính phủ: thống nhất quản lý nhà nước về dược.",
+              "2": "Ôn lại vai trò của Bộ Y tế: chịu trách nhiệm trước Chính phủ thực hiện quản lý nhà nước về dược.",
+              "3": "Ôn lại vai trò của Cục Quản lý Dược: cục chuyên ngành thuộc Bộ Y tế, tham mưu giúp Bộ trưởng Bộ Y tế.",
+              "4": "Ôn lại vai trò của Sở Y tế: cơ quan chuyên môn thuộc Ủy ban nhân dân cấp tỉnh.",
+              "5": "Ôn lại chức năng của Viện kiểm nghiệm thuốc Trung ương: trọng tài khi có tranh chấp, khiếu nại về chất lượng thuốc.",
+              "6": "Ôn lại chức năng của Trung tâm kiểm nghiệm thuốc, mỹ phẩm, thực phẩm: tham mưu Giám đốc Sở Y tế trong tỉnh.",
+              "7": "Ôn lại chức năng của phòng kiểm nghiệm thuốc của cơ sở sản xuất, kinh doanh thuốc: bộ phận kiểm nghiệm, tự kiểm tra chất lượng thuốc của cơ sở.",
+              "8": "Ôn lại chức năng của doanh nghiệp làm dịch vụ kiểm nghiệm thuốc: kiểm nghiệm thuốc, nguyên liệu làm thuốc theo quy định và chứng nhận kết quả kiểm nghiệm."
+            },
+            total: 8,
+            goodText: "Hoàn thành — đúng 8/8 cặp cơ quan – chức năng."
+          },
+          B: {
+            pairs: { "1": "a", "2": "b", "3": "c", "4": "d" },
+            names: { a: "Sản xuất", b: "Bảo quản", c: "Kiểm nghiệm", d: "Nuôi trồng, thu hái dược liệu" },
+            aNames: { "1": "Thực hành tốt sản xuất thuốc (GMP)", "2": "Thực hành tốt bảo quản thuốc (GSP)", "3": "Thực hành tốt phòng kiểm nghiệm thuốc (GLP)", "4": "Thực hành tốt trồng trọt và thu hái cây thuốc (GACP)" },
+            hints: {
+              "1": "Ôn lại nguyên tắc thực hành tốt sản xuất thuốc (GMP): lĩnh vực sản xuất.",
+              "2": "Ôn lại nguyên tắc thực hành tốt bảo quản thuốc (GSP): lĩnh vực bảo quản.",
+              "3": "Ôn lại nguyên tắc thực hành tốt phòng kiểm nghiệm thuốc (GLP): lĩnh vực kiểm nghiệm.",
+              "4": "Ôn lại nguyên tắc thực hành tốt trồng trọt và thu hái cây thuốc (GACP): lĩnh vực nuôi trồng, thu hái dược liệu."
+            },
+            total: 4,
+            goodText: "Hoàn thành — đúng 4/4 cặp nguyên tắc – lĩnh vực."
+          }
+        };
+        var matchState = {
+          A: { attempts: 0, checked: false, done: false, pairsMade: {}, selectedA: null },
+          B: { attempts: 0, checked: false, done: false, pairsMade: {}, selectedA: null }
+        };
+        function msgOf(part) { return document.querySelector('[data-msg="' + part + '"]'); }
+        function fbOf(part) { return document.querySelector('[data-feedback="' + part + '"]'); }
+        function setMsg(part, text, cls) {
+          var m = msgOf(part);
+          m.textContent = text;
+          m.className = "match-msg" + (cls ? " " + cls : "");
+        }
+        function checkBtn(part) { return document.querySelector('[data-check="' + part + '"]'); }
+        function resetBtn(part) { return document.querySelector('[data-reset="' + part + '"]'); }
+        function gridOf(part) { return document.querySelector('.match-grid[data-part="' + part + '"]'); }
+        function bTagText(part, bKey) { return "→ " + MATCH_CFG[part].names[bKey]; }
+        function showPairTag(aChip, part, bKey) {
+          var old = aChip.querySelector(".match-to");
+          if (old) old.remove();
+          var tag = document.createElement("span");
+          tag.className = "match-to";
+          tag.textContent = bTagText(part, bKey);
+          aChip.appendChild(tag);
+          aChip.classList.add("paired");
+        }
+        function attemptPair(part, aKey, bKey) {
+          var st = matchState[part];
+          if (st.checked || st.done) return;
+          var grid = gridOf(part);
+          var aChip = grid.querySelector('[data-side="a"][data-key="' + aKey + '"]');
+          if (!aChip || aChip.classList.contains("matched")) return;
+          if (st.pairsMade[aKey] === bKey) {
+            delete st.pairsMade[aKey];
+            var old = aChip.querySelector(".match-to");
+            if (old) old.remove();
+            aChip.classList.remove("paired");
+            setMsg(part, "Đã gỡ cặp của ý " + aKey + " — chạm lại ý khác ở Cột B để nối lại.", "");
+            return;
+          }
+          /* Một–một: gỡ cặp cũ của ý B này nếu đã nối với ý A khác. */
+          Object.keys(st.pairsMade).forEach(function (k) {
+            if (st.pairsMade[k] === bKey) {
+              delete st.pairsMade[k];
+              var prev = grid.querySelector('[data-side="a"][data-key="' + k + '"]');
+              if (prev) {
+                var t = prev.querySelector(".match-to");
+                if (t) t.remove();
+                prev.classList.remove("paired");
+              }
+            }
+          });
+          st.pairsMade[aKey] = bKey;
+          showPairTag(aChip, part, bKey);
+          if (st.selectedA === aChip) st.selectedA = null;
+          aChip.classList.remove("selected");
+          setMsg(part, "Đã nối ý " + aKey + " với “" + MATCH_CFG[part].names[bKey] + "” — nối xong rồi bấm “Kiểm tra Phần " + part + "”.", "");
+        }
+        ["A", "B"].forEach(function (part) {
+          var grid = gridOf(part);
+          grid.addEventListener("click", function (ev) {
+            var st = matchState[part];
+            var chip = ev.target.closest(".chip");
+            if (!chip || chip.classList.contains("matched") || st.checked || st.done) return;
+            if (chip.dataset.side === "a") {
+              grid.querySelectorAll('[data-side="a"].selected').forEach(function (c) { c.classList.remove("selected"); });
+              chip.classList.add("selected");
+              st.selectedA = chip;
+              setMsg(part, "Đã chọn ý " + chip.dataset.key + " ở Cột A — giờ chạm ý tương ứng ở Cột B.", "");
+            } else {
+              if (st.selectedA) {
+                attemptPair(part, st.selectedA.dataset.key, chip.dataset.key);
+              } else {
+                setMsg(part, "Hãy chạm một ý ở Cột A trước, rồi chạm ý tương ứng ở Cột B.", "warn");
+              }
+            }
+          });
+          grid.querySelectorAll('[data-side="a"]').forEach(function (chip) {
+            chip.addEventListener("dragstart", function (ev) {
+              var st = matchState[part];
+              if (st.checked || st.done) { ev.preventDefault(); return; }
+              ev.dataTransfer.setData("text/plain", part + ":" + chip.dataset.key);
+              ev.dataTransfer.effectAllowed = "link";
+            });
+          });
+          grid.querySelectorAll('[data-side="b"]').forEach(function (chip) {
+            chip.addEventListener("dragover", function (ev) { ev.preventDefault(); });
+            chip.addEventListener("drop", function (ev) {
+              ev.preventDefault();
+              var data = (ev.dataTransfer.getData("text/plain") || "").split(":");
+              if (data.length === 2 && data[0] === part) attemptPair(part, data[1], chip.dataset.key);
+            });
+          });
+          checkBtn(part).addEventListener("click", function () {
+            var st = matchState[part];
+            var cfg = MATCH_CFG[part];
+            if (st.done || st.checked) return;
+            st.attempts++;
+            st.checked = true;
+            var correct = 0, wrongKeys = [], unpicked = 0;
+            Object.keys(cfg.pairs).forEach(function (aKey) {
+              var aChip = grid.querySelector('[data-side="a"][data-key="' + aKey + '"]');
+              aChip.classList.remove("selected");
+              var made = st.pairsMade[aKey];
+              if (made && cfg.pairs[aKey] === made) {
+                correct++;
+                aChip.classList.add("matched");
+                aChip.classList.remove("paired");
+                aChip.disabled = true;
+              } else {
+                aChip.classList.add("wrong-mark");
+                if (!made) unpicked++;
+                wrongKeys.push(aKey);
+              }
+            });
+            st.selectedA = null;
+            checkBtn(part).disabled = true;
+            var fb = fbOf(part);
+            if (correct >= cfg.total) {
+              st.done = true;
+              setMsg(part, "", "");
+              fb.innerHTML = '<span class="score">' + cfg.goodText + "</span>";
+              fb.classList.add("show");
+              resetBtn(part).disabled = true;
+              if (matchState.A.done && matchState.B.done) {
+                hd5Done = true;
+                document.getElementById("st-hd5").textContent = "Trạng thái: Đã hoàn thành — Đúng 12/12. Cặp dễ nhầm nhất là Viện kiểm nghiệm thuốc Trung ương với Trung tâm kiểm nghiệm địa phương — phân biệt bằng phạm vi: trọng tài toàn quốc hay tham mưu cho Sở Y tế trong tỉnh.";
+                checkAllDonePT();
+              }
+            } else if (st.attempts === 1) {
+              setMsg(part, "Đúng " + correct + "/" + cfg.total + (unpicked ? " — còn " + unpicked + " ý chưa nối." : "."), "warn");
+              var hints = [HD5_GENERIC_HINT].concat(wrongKeys.map(function (k) { return cfg.hints[k]; }).filter(Boolean));
+              fb.innerHTML = '<span class="score">Chưa đúng hết — đúng ' + correct + "/" + cfg.total + '.</span> Các ý viền đỏ chưa đúng (ý viền xanh đã đúng và giữ nguyên). Bấm “Làm lại Phần ' + part + '” để nối lại từ đầu — mỗi phần chỉ được làm lại 1 lần.' + hintBoxHTML_PT(hints) + reminderHTML_PT();
+              fb.classList.add("show");
+            } else {
+              var html = '<span class="score">Đúng ' + correct + "/" + cfg.total + " — chưa hoàn thành.</span> Đáp án đúng của các ý chưa đúng:";
+              html += "<ul>";
+              wrongKeys.forEach(function (aKey) {
+                html += "<li>“" + cfg.aNames[aKey] + "” → <b>" + cfg.names[cfg.pairs[aKey]] + "</b></li>";
+              });
+              html += "</ul><p>Ôn lại hệ thống quản lý chất lượng thuốc và các nguyên tắc thực hành tốt rồi đọc kỹ đáp án đúng ở trên để ôn lại.</p>";
+              setMsg(part, "Đúng " + correct + "/" + cfg.total + " — xem đáp án đúng ở dưới.", "warn");
+              fb.innerHTML = html;
+              fb.classList.add("show");
+              resetBtn(part).disabled = true;
+            }
+          });
+          resetBtn(part).addEventListener("click", function () {
+            var st = matchState[part];
+            if (st.done || st.attempts >= 2) return;
+            st.checked = false;
+            st.pairsMade = {};
+            st.selectedA = null;
+            grid.querySelectorAll(".chip").forEach(function (c) {
+              c.classList.remove("matched", "selected", "wrong-mark", "paired");
+              c.disabled = false;
+              var t = c.querySelector(".match-to");
+              if (t) t.remove();
+            });
+            setMsg(part, "", "");
+            var fb = fbOf(part);
+            fb.classList.remove("show");
+            fb.innerHTML = "";
+            checkBtn(part).disabled = false;
+          });
+        });
+
+        /* ============ HĐ6: tự luận + tự chấm ============ */
+        /* Nộp lần 1 -> gợi ý ôn tập + tự kiểm tra (chưa hiện đáp án mẫu);
+           nộp lần 2 -> hiện đáp án mẫu để đối chiếu và tự chấm. */
+        var hd6State = { 1: { attempts: 0, modelShown: false }, 2: { attempts: 0, modelShown: false } };
+        function countWords(s) {
+          var t = (s || "").trim();
+          return t ? t.split(/\s+/).length : 0;
+        }
+        document.querySelectorAll("textarea.answer[data-wc]").forEach(function (ta) {
+          var n = ta.getAttribute("data-wc");
+          ta.addEventListener("input", function () {
+            var w = countWords(ta.value);
+            var el = document.getElementById("wc-" + n);
+            el.textContent = "Đã viết " + w + "/150 từ" + (w > 150 ? " — đã vượt quá 150 từ, hãy rút gọn lại." : "");
+            el.classList.toggle("over", w > 150);
+          });
+        });
+        document.querySelectorAll("[data-model]").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            var n = btn.getAttribute("data-model");
+            var st = hd6State[n];
+            var box = document.querySelector('[data-model-box="' + n + '"]');
+            var hintBox = document.querySelector('[data-hint-box="' + n + '"]');
+            var emptyPrompt = document.querySelector('[data-empty-prompt="' + n + '"]');
+            var hintBody = document.querySelector('[data-hint-body="' + n + '"]');
+            var ta = document.querySelector('.case[data-case="' + n + '"] textarea.answer');
+            if (st.attempts === 0) {
+              if (!ta || !ta.value.trim()) {
+                hintBox.hidden = false;
+                emptyPrompt.hidden = false;
+                hintBody.hidden = true;
+                return;
+              }
+              st.attempts = 1;
+              emptyPrompt.hidden = true;
+              hintBody.hidden = false;
+              hintBox.hidden = false;
+              btn.textContent = "Nộp lần 2 và xem đáp án mẫu";
+            } else if (st.attempts === 1) {
+              st.attempts = 2;
+              st.modelShown = true;
+              box.classList.add("show");
+              btn.textContent = "Ẩn đáp án mẫu";
+              updateHd6Total();
+              if (hd6State[1].modelShown && hd6State[2].modelShown) {
+                hd6Done = true;
+                document.getElementById("st-hd6").textContent = "Trạng thái: Đã hoàn thành";
+                checkAllDonePT();
+              }
+            } else {
+              var open = box.classList.toggle("show");
+              st.modelShown = open;
+              btn.textContent = open ? "Ẩn đáp án mẫu" : "Xem đáp án mẫu";
+              updateHd6Total();
+            }
+          });
+        });
+        function caseScore(n) {
+          var sum = 0;
+          document.querySelectorAll('[data-case-points="' + n + '"]').forEach(function (cb) {
+            if (cb.checked) sum += parseInt(cb.getAttribute("data-points"), 10);
+          });
+          return sum;
+        }
+        function updateHd6Total() {
+          var s1 = caseScore(1), s2 = caseScore(2);
+          var el1 = document.querySelector('[data-case-score="1"]');
+          var el2 = document.querySelector('[data-case-score="2"]');
+          if (el1) el1.textContent = "Điểm tự chấm tình huống 1: " + s1 + "/10";
+          if (el2) el2.textContent = "Điểm tự chấm tình huống 2: " + s2 + "/10";
+          var total = document.getElementById("hd6-total");
+          var anyOpen = document.querySelectorAll(".model.show").length > 0;
+          if (anyOpen) {
+            total.textContent = "Tổng điểm tự chấm HĐ6: " + (s1 + s2) + "/20";
+            total.classList.add("show");
+          } else {
+            total.classList.remove("show");
+          }
+        }
+        document.querySelectorAll("[data-case-points]").forEach(function (cb) {
+          cb.addEventListener("change", updateHd6Total);
+        });
+      })();
+    </script>
+  </body>
+</html>
